@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#1c2827">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="何をしても強くなる。岩を叩いて拳を鍛え、ゴーレムに挑む放置RPG。">
+  <title>岩割りRPG</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icons/rock-64.png" type="image/png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="preload" as="image" href="./art/training.webp">
+  <link rel="preload" as="image" href="./art/valley.webp" fetchpriority="low">
+  <script type="module" src="./game.js"></script>
+</head>
+<body>
+  <main id="shell" class="shell">
+    <div id="game" class="game">
+      <header class="mast">
+        <div class="brand">
+          <img class="brand-mark" src="./icons/rock-192.png" width="52" height="52" alt="">
+          <div class="brand-text"><h1>岩割り<span>RPG</span></h1><p>何をしても強くなる。</p></div>
+        </div>
+        <button type="button" class="gear stone-button" id="options-open" aria-label="オプションを開く"><i class="icon i-gear"></i></button>
+      </header>
+      <section id="training" class="view training" aria-label="育成">
+        <div class="power-slab">
+          <div class="rule-label"><span>攻撃力</span></div>
+          <div class="power-number" id="power-number">1</div>
+        </div>
+        <div class="training-field framed" role="img" aria-label="山あいの巨岩。ここをタップして拳を鍛える。">
+          <div class="scene-corners" aria-hidden="true"></div>
+          <div class="tap-hint"><i class="icon i-hand"></i><span>タップで攻撃力 <b>+1</b></span></div>
+        </div>
+      </section>
+      <section id="idle" class="view idle" aria-label="放置" hidden>
+        <div class="enemy-slab">
+          <div class="rule-label"><span>先頭の岩ゴーレム</span></div>
+          <div class="hp-text"><span id="enemy-hp">100</span><em> / </em><span id="enemy-max">100</span></div>
+          <div class="hp-track" role="meter" aria-label="ゴーレムの残り体力" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><b id="hp-fill"></b></div>
+        </div>
+        <div id="battle-scene" class="battle-scene framed" role="img" aria-label="石の家の前で、白い主人公が右から来る岩ゴーレムを殴っている。">
+          <div class="stage-figures" aria-hidden="true">
+            <img class="house" src="./art/house.png" alt="">
+            <div class="hero"><img src="./art/hero.png" alt=""><img class="arm" src="./art/arm.png" alt=""></div>
+            <div class="queue"><img class="golem" src="./art/golem-0.png" alt=""><img class="golem" src="./art/golem-0.png" alt=""><img class="golem" src="./art/golem-0.png" alt=""><img class="golem" src="./art/golem-0.png" alt=""><img class="golem" src="./art/golem-0.png" alt=""></div>
+          </div>
+          <div class="scene-corners" aria-hidden="true"></div>
+          <div class="battle-status"><i></i>自動戦闘中</div>
+        </div>
+        <div class="stat-grid" id="idle-stats" aria-label="戦闘の統計"></div>
+      </section>
+      <nav class="tab-bar" aria-label="ゲーム画面">
+        <button type="button" class="tab stone-button is-current" id="tab-training" aria-current="page"><i class="icon i-fist"></i><span>育成</span></button>
+        <button type="button" class="tab stone-button" id="tab-idle"><i class="icon i-golem"></i><span>放置</span></button>
+      </nav>
+    </div>
+    <div class="sleep" id="sleep" role="button" tabindex="0" aria-label="省エネモード。タップで元の画面に戻る" hidden>
+      <div class="sleep-title"><i class="icon i-moon"></i><span>省エネモード</span></div>
+      <div class="sleep-stats" id="sleep-stats"></div>
+      <div class="sleep-hint">タップで戻る</div>
+    </div>
+    <div class="cover" id="waiting" hidden><section class="panel small-panel"><h2>別の画面でプレイ中</h2><p>先に開いた画面を閉じるか、別のタブに切り替えると、ここで続けられます。</p></section></div>
+    <div class="cover" id="modal-cover" hidden>
+      <section class="panel" id="options" role="dialog" aria-modal="true" aria-labelledby="options-title" tabindex="-1" hidden>
+        <div class="panel-head"><i class="icon i-gear"></i><h2 id="options-title">オプション</h2><button type="button" class="x stone-button" data-back aria-label="オプションを閉じる"><i class="icon i-close"></i></button></div>
+        <div class="setting-row"><label for="sound-toggle" class="sound-label"><i class="icon i-volume"></i>効果音</label><button type="button" class="toggle" id="sound-toggle" role="switch" aria-checked="false" aria-label="効果音"><i></i><span>OFF</span></button></div>
+        <div class="slider-setting"><div class="setting-row"><label for="volume">音量</label><output id="volume-read" for="volume">50%</output></div><input id="volume" type="range" min="0" max="100" step="1" value="50"></div>
+        <button type="button" class="action transfer-link" id="transfer-open" data-transfer><i class="icon i-transfer"></i>引き継ぎコード</button>
+        <p id="pwa-status" class="pwa-status" role="status">オフライン準備中</p>
+      </section>
+      <section class="panel transfer-panel" id="transfer" data-transfer role="dialog" aria-modal="true" aria-labelledby="transfer-title" tabindex="-1" hidden>
+        <div class="panel-head"><i class="icon i-transfer"></i><h2 id="transfer-title">引き継ぎコード</h2><button type="button" class="x stone-button" data-back aria-label="引き継ぎコードを閉じる"><i class="icon i-close"></i></button></div>
+        <p class="panel-intro">今の記録をコードにして、ほかの端末でも続きを遊べます。</p>
+        <button type="button" id="issue" class="action">現在のコードを発行</button>
+        <div id="issued" class="code-group" hidden><label for="output-code">発行したコード</label><textarea id="output-code" rows="2" readonly spellcheck="false"></textarea><button type="button" id="copy" class="action secondary"><i class="icon i-copy"></i>コピー</button></div>
+        <div class="code-group input-group"><label for="input-code">復元するコード</label><textarea id="input-code" rows="3" placeholder="IWA1. から始まるコードを貼り付け" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea><button type="button" id="review" class="action secondary">復元内容を確認</button></div>
+        <p id="code-message" class="feedback" role="status"></p>
+      </section>
+      <section class="panel" id="confirm" data-transfer role="dialog" aria-modal="true" aria-labelledby="confirm-title" tabindex="-1" hidden>
+        <div class="panel-head"><i class="icon i-transfer"></i><h2 id="confirm-title">上書きの確認</h2></div>
+        <p class="panel-intro">この端末の記録を、下のコードの記録に置き換えます。</p>
+        <div class="result-list"><div class="stat"><span>コード発行時の攻撃力</span><strong class="stat-value" id="import-power"></strong></div><div class="stat"><span>砕いたゴーレムの数</span><strong class="stat-value" id="import-kills"></strong></div></div>
+        <button type="button" class="action" id="restore">上書きして復元</button><button type="button" class="action secondary" data-back>戻る</button>
+      </section>
+      <section class="panel result-panel" id="result" role="dialog" aria-modal="true" aria-labelledby="result-title" tabindex="-1" hidden>
+        <div class="result-emblem"><i class="icon i-golem"></i></div><h2 id="result-title">放置戦闘結果</h2>
+        <div class="result-list" id="result-stats">
+          <div class="stat"><span>放置時間</span><strong class="stat-value" id="result-time"></strong></div>
+          <div class="stat"><span>与えたダメージ</span><strong class="stat-value" id="result-damage"></strong></div>
+          <div class="stat"><span>砕いたゴーレムの数</span><strong class="stat-value" id="result-kills"></strong></div>
+        </div>
+        <button type="button" class="action" id="result-close" data-back>閉じる</button>
+      </section>
+    </div>
+    <div class="notice" id="notice" role="status" hidden></div>
+  </main>
+  <div id="effects" class="effects" aria-hidden="true"></div>
+  <noscript>岩割りRPGを遊ぶにはJavaScriptを有効にしてください。</noscript>
+</body>
+</html>
